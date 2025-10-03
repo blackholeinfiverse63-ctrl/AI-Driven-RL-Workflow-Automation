@@ -21,6 +21,7 @@ from pydantic import BaseModel
 from utils.logger import get_logger
 from utils.rag_client import rag_client
 from compliance.api import router as compliance_router  # Import compliance router
+from workflow.api import router as workflow_router  # Import workflow router
 
 logger = get_logger(__name__)
 
@@ -167,6 +168,9 @@ app.add_middleware(
 
 # Include the compliance router
 app.include_router(compliance_router)
+
+# Include the workflow router
+app.include_router(workflow_router)
 
 # Health check data
 health_data = {
@@ -379,6 +383,16 @@ async def root():
                 "GET": "/compliance/consent/{employee_id} - Get specific consent",
                 "POST": "/compliance/audit-logs - Access audit logs",
                 "POST": "/compliance/apply-retention - Apply retention policies"
+            },
+            "workflow": {
+                "POST": "/workflow/pause - Request pause day",
+                "POST": "/workflow/aims - Submit AIMS",
+                "GET": "/workflow/state/{employee_id} - Get workflow state",
+                "POST": "/workflow/evaluate/{employee_id} - Trigger RL evaluation",
+                "GET": "/workflow/pending-pauses - Get pending pause requests",
+                "POST": "/workflow/set-work-mode/{employee_id} - Set work mode",
+                "POST": "/workflow/alert - Receive alerts from AI systems",
+                "GET": "/workflow/stats - Get workflow statistics"
             }
         },
         "documentation": "/docs"
@@ -401,5 +415,6 @@ if __name__ == "__main__":
     print("   GET/POST /edumentor - Educational content")
     print("   GET/POST /wellness - Health advice")
     print("   GET/POST /compliance/* - Privacy & audit controls")
+    print("   GET/POST /workflow/* - AI-Driven RL Workflow Automation")
     print("="*60)
     uvicorn.run(app, host=args.host, port=args.port)
