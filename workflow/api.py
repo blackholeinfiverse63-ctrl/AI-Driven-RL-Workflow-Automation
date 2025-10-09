@@ -8,7 +8,14 @@ from typing import Dict, Any, Optional
 from fastapi import APIRouter, HTTPException, Query, BackgroundTasks
 from pydantic import BaseModel
 
-from utils.logger import get_logger
+# Allow running this file directly by ensuring repo root is on sys.path
+import os
+import sys
+REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
+if REPO_ROOT not in sys.path:
+    sys.path.insert(0, REPO_ROOT)
+
+from workflow.logger import get_logger
 from workflow.state_manager import workflow_state_manager
 from workflow.rl_agent import workflow_rl_agent
 from compliance.audit_logger import audit_logger
@@ -33,6 +40,11 @@ class WorkflowDecision(BaseModel):
     enforce: Optional[bool] = None
     approve_pause: Optional[bool] = None
     reminder: Optional[bool] = None
+
+class SupervisorDecision(BaseModel):
+    employee_id: str
+    approved: bool
+    reason: Optional[str] = None
 
 # Event-driven system
 workflow_events = asyncio.Queue()
@@ -61,6 +73,28 @@ async def handle_workflow_event(event: Dict[str, Any]):
     elif event_type == "pause_request":
         # Handle pause request
         await handle_pause_request(employee_id, event.get("reason"))
+    elif event_type == "compliance_alert":
+        # Handle compliance alert from Sankalp
+        details = event.get("details", {})
+        audit_logger.log_event(
+            user_id="compliance_system",
+            action="compliance_alert",
+            resource=f"workflow/{employee_id}/alert",
+            details=details
+        )
+        # Re-evaluate workflow state in light of compliance event
+        await evaluate_workflow_state(employee_id)
+    elif event_type == "ai_alert":
+        # Handle AI insight alert from Vijay
+        details = event.get("details", {})
+        audit_logger.log_event(
+            user_id="ai_system",
+            action="ai_alert",
+            resource=f"workflow/{employee_id}/alert",
+            details=details
+        )
+        # Re-evaluate workflow state
+        await evaluate_workflow_state(employee_id)
 
 async def evaluate_workflow_state(employee_id: str):
     """Evaluate workflow state using RL"""
@@ -341,3 +375,52 @@ async def startup_event():
     """Start background event processing"""
     asyncio.create_task(process_workflow_events())
     logger.info("Workflow event processing started")
+
+
+@router.post("/supervisor/decision")
+async def supervisor_decision(decision: SupervisorDecision):
+    """Record an actual supervisor decision to validate/override simulation"""
+    try:
+        # Apply supervisor's real decision
+        workflow_state_manager.approve_pause(decision.employee_id, decision.approved)
+
+        # Audit the decision
+        audit_logger.log_event(
+            user_id="supervisor",
+            action="supervisor_decision",
+            resource=f"workflow/{decision.employee_id}/pause",
+            details={
+                "approved": decision.approved,
+                "reason": decision.reason
+            }
+        )
+
+        # Lightweight RL feedback loop from real supervision
+        state = workflow_state_manager.get_state(decision.employee_id)
+        time_of_day = datetime.now().hour
+        state_key = workflow_rl_agent.get_state_key(
+            decision.employee_id,
+            state.work_mode,
+            state.aims_submitted_today,
+            state.pause_requested,
+            time_of_day
+        )
+        reward = 0.5 if decision.approved else -0.2
+        workflow_rl_agent.learn_from_outcome(state_key, "supervisor_decision", reward)
+
+        return {"status": "success", "approved": decision.approved}
+    except Exception as e:
+        logger.error(f"Error recording supervisor decision: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+if __name__ == "__main__":
+    # Standalone execution for this router module
+    import uvicorn
+    from fastapi import FastAPI
+
+    app = FastAPI(title="Workflow API (Standalone)")
+    app.include_router(router)
+
+    # Run on PORT env if provided, else default 8001
+    uvicorn.run(app, host="0.0.0.0", port=int(os.getenv("PORT", "8001")))

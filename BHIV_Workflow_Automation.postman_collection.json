@@ -1,0 +1,344 @@
+{
+  "info": {
+    "name": "BHIV Workflow Automation",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "1.0.0",
+    "description": "Postman collection for Workflow (Python), Node Gateway, and Compliance endpoints"
+  },
+  "item": [
+    {
+      "name": "Workflow (Python)",
+      "item": [
+        {
+          "name": "Set Work Mode",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{basePython}}/workflow/set-work-mode/{{employee_id}}?mode={{work_mode}}",
+              "host": [
+                "{{basePython}}"
+              ],
+              "path": [
+                "workflow",
+                "set-work-mode",
+                "{{employee_id}}"
+              ],
+              "query": [
+                { "key": "mode", "value": "{{work_mode}}" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Submit AIMS",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employee_id\": \"{{employee_id}}\"\n}"
+            },
+            "url": {
+              "raw": "{{basePython}}/workflow/aims",
+              "host": ["{{basePython}}"],
+              "path": ["workflow", "aims"]
+            }
+          }
+        },
+        {
+          "name": "Request Pause",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employee_id\": \"{{employee_id}}\",\n  \"reason\": \"Medical appointment\"\n}"
+            },
+            "url": {
+              "raw": "{{basePython}}/workflow/pause",
+              "host": ["{{basePython}}"],
+              "path": ["workflow", "pause"]
+            }
+          }
+        },
+        {
+          "name": "Get State",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{basePython}}/workflow/state/{{employee_id}}",
+              "host": ["{{basePython}}"],
+              "path": ["workflow", "state", "{{employee_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Evaluate Workflow",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{basePython}}/workflow/evaluate/{{employee_id}}",
+              "host": ["{{basePython}}"],
+              "path": ["workflow", "evaluate", "{{employee_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Pending Pauses",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{basePython}}/workflow/pending-pauses",
+              "host": ["{{basePython}}"],
+              "path": ["workflow", "pending-pauses"]
+            }
+          }
+        },
+        {
+          "name": "Receive Alert (Vijay/Sankalp)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"ai_insight\",\n  \"employee_id\": \"{{employee_id}}\",\n  \"message\": \"High productivity detected\"\n}"
+            },
+            "url": {
+              "raw": "{{basePython}}/workflow/alert",
+              "host": ["{{basePython}}"],
+              "path": ["workflow", "alert"]
+            }
+          }
+        },
+        {
+          "name": "Supervisor Decision",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employee_id\": \"{{employee_id}}\",\n  \"approved\": true,\n  \"reason\": \"Approved by lead\"\n}"
+            },
+            "url": {
+              "raw": "{{basePython}}/workflow/supervisor/decision",
+              "host": ["{{basePython}}"],
+              "path": ["workflow", "supervisor", "decision"]
+            }
+          }
+        },
+        {
+          "name": "Stats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{basePython}}/workflow/stats",
+              "host": ["{{basePython}}"],
+              "path": ["workflow", "stats"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Node Gateway",
+      "item": [
+        {
+          "name": "Alerts (Vijay)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"ai_insight\",\n  \"employee_id\": \"{{employee_id}}\",\n  \"message\": \"High productivity\"\n}"
+            },
+            "url": {
+              "raw": "{{baseNode}}/alerts",
+              "host": ["{{baseNode}}"],
+              "path": ["alerts"]
+            }
+          }
+        },
+        {
+          "name": "Consent (Sankalp)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-User-ID", "value": "{{userId}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employee_id\": \"{{employee_id}}\",\n  \"monitoring_enabled\": true,\n  \"retention_days\": 30,\n  \"data_categories\": [\"usage\", \"productivity\"]\n}"
+            },
+            "url": {
+              "raw": "{{baseNode}}/consent",
+              "host": ["{{baseNode}}"],
+              "path": ["consent"]
+            }
+          }
+        },
+        {
+          "name": "SSE Stream (Events)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseNode}}/events/stream",
+              "host": ["{{baseNode}}"],
+              "path": ["events", "stream"]
+            }
+          }
+        },
+        {
+          "name": "Stats (Proxy)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseNode}}/stats",
+              "host": ["{{baseNode}}"],
+              "path": ["stats"]
+            }
+          }
+        },
+        {
+          "name": "Pending Pauses (Proxy)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseNode}}/pending-pauses",
+              "host": ["{{baseNode}}"],
+              "path": ["pending-pauses"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Compliance (Python)",
+      "item": [
+        {
+          "name": "Set Consent",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-API-KEY", "value": "{{apiKey}}" },
+              { "key": "X-User-ID", "value": "{{userId}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employee_id\": \"{{employee_id}}\",\n  \"monitoring_enabled\": true,\n  \"retention_days\": 30,\n  \"data_categories\": [\"usage\", \"productivity\"]\n}"
+            },
+            "url": {
+              "raw": "{{basePython}}/compliance/consent",
+              "host": ["{{basePython}}"],
+              "path": ["compliance", "consent"]
+            }
+          }
+        },
+        {
+          "name": "Get Consent",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "X-API-KEY", "value": "{{apiKey}}" },
+              { "key": "X-User-ID", "value": "{{userId}}" }
+            ],
+            "url": {
+              "raw": "{{basePython}}/compliance/consent/{{employee_id}}",
+              "host": ["{{basePython}}"],
+              "path": ["compliance", "consent", "{{employee_id}}"]
+            }
+          }
+        },
+        {
+          "name": "List Consents",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "X-API-KEY", "value": "{{apiKey}}" },
+              { "key": "X-User-ID", "value": "{{userId}}" }
+            ],
+            "url": {
+              "raw": "{{basePython}}/compliance/consent",
+              "host": ["{{basePython}}"],
+              "path": ["compliance", "consent"]
+            }
+          }
+        },
+        {
+          "name": "Audit Logs",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-API-KEY", "value": "{{apiKey}}" },
+              { "key": "X-User-ID", "value": "{{userId}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"limit\": 25\n}"
+            },
+            "url": {
+              "raw": "{{basePython}}/compliance/audit-logs",
+              "host": ["{{basePython}}"],
+              "path": ["compliance", "audit-logs"]
+            }
+          }
+        },
+        {
+          "name": "Apply Retention",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "X-API-KEY", "value": "{{apiKey}}" },
+              { "key": "X-User-ID", "value": "{{userId}}" }
+            ],
+            "url": {
+              "raw": "{{basePython}}/compliance/apply-retention",
+              "host": ["{{basePython}}"],
+              "path": ["compliance", "apply-retention"]
+            }
+          }
+        },
+        {
+          "name": "Compliance Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{basePython}}/compliance/health",
+              "host": ["{{basePython}}"],
+              "path": ["compliance", "health"]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    { "key": "basePython", "value": "http://localhost:8001" },
+    { "key": "baseNode", "value": "http://localhost:3000" },
+    { "key": "employee_id", "value": "test_emp_001" },
+    { "key": "work_mode", "value": "on-site" },
+    { "key": "apiKey", "value": "uniguru-dev-key-2025" },
+    { "key": "userId", "value": "tester" }
+  ]
+}

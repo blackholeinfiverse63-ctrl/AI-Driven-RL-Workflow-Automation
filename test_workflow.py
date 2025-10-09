@@ -22,8 +22,7 @@ def test_workflow_automation():
     try:
         # 1. Set work mode to on-site
         print("\n1️⃣ Setting work mode to on-site")
-        response = requests.post(f"{API_BASE}/workflow/set-work-mode/{employee_id}",
-                               json={"mode": "on-site"})
+        response = requests.post(f"{API_BASE}/workflow/set-work-mode/{employee_id}?mode=on-site")
         print(f"✅ Work mode set: {response.json()}")
 
         # 2. Submit AIMS
@@ -60,8 +59,7 @@ def test_workflow_automation():
         employee_id_wfh = "test_emp_wfh"
 
         # Set to WFH
-        requests.post(f"{API_BASE}/workflow/set-work-mode/{employee_id_wfh}",
-                     json={"mode": "WFH"})
+        requests.post(f"{API_BASE}/workflow/set-work-mode/{employee_id_wfh}?mode=WFH")
 
         # Request pause (should be auto-approved)
         response = requests.post(f"{API_BASE}/workflow/pause",
@@ -84,6 +82,29 @@ def test_workflow_automation():
         }
         response = requests.post(f"{API_BASE}/workflow/alert", json=alert)
         print(f"🚨 Alert processed: {response.json()}")
+
+        # 10. Record supervisor decision to validate simulation
+        print("\n🔟 Recording supervisor decision (override/validate)")
+        supervisor_payload = {"employee_id": employee_id, "approved": True, "reason": "Approved by lead"}
+        response = requests.post(f"{API_BASE}/workflow/supervisor/decision", json=supervisor_payload)
+        print(f"🧑‍💼 Supervisor decision recorded: {response.json()}")
+
+        # 11. Test compliance consent integration (Sankalp)
+        print("\n1️⃣1️⃣ Setting compliance consent")
+        consent_payload = {
+            "employee_id": employee_id,
+            "monitoring_enabled": True,
+            "retention_days": 30,
+            "data_categories": ["usage", "productivity"]
+        }
+        headers = {"X-API-KEY": "uniguru-dev-key-2025", "X-User-ID": "tester"}
+        response = requests.post(f"{API_BASE}/compliance/consent", json=consent_payload, headers=headers)
+        print(f"📝 Consent set: {response.json()}")
+
+        # 12. Get compliance consent back
+        print("\n1️⃣2️⃣ Getting compliance consent")
+        response = requests.get(f"{API_BASE}/compliance/consent/{employee_id}", headers=headers)
+        print(f"📜 Consent fetched: {response.json()}")
 
         print("\n✅ All tests completed successfully!")
         print("🎯 RL Workflow Automation is working correctly")
